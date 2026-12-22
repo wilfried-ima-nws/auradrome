@@ -83,6 +83,55 @@ async function finishStudio(onContext) {
   }
   await compileScene();
   openStudio();
+  await rehearseAll();
+}
+/** Répétition générale : chaque présentation est affichée une fois hors écran, pour que la carte graphique la connaisse déjà */
+async function rehearseAll() {
+  const show = over => () => mount({ ...liveCfg(), explode: 0, box: false, xray: false, ...over });
+  const scenes = [];
+  for (const productId of Object.keys(BUILDERS))
+    scenes.push(show({ productId, worn: true }), show({ productId, worn: false }));
+  scenes.push(show({ box: true, worn: false }));
+  for (const { id: materialId } of MATERIALS)
+    for (const productId of ['headphone', 'speaker']) scenes.push(show({ productId, materialId, worn: false }));
+  scenes.push(show({ xray: true, worn: false }), mountCompare);
+  const probe = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, samples: 4 });
+  const known = new Set();
+  // la scène visible est remise en place avant l'image suivante : rien ne se voit à l'écran
+  const backstage = (setUp, work) => {
+    if (shooting) return null;
+    setUp();
+    renderer.setRenderTarget(probe);
+    const result = work();
+    renderer.setRenderTarget(null);
+    remount();
+    return result;
+  };
+  for (const setUp of scenes) {
+    await idle();
+    const textures = [];
+    await optional(
+      Promise.resolve(
+        backstage(setUp, () => {
+          scene.traverseVisible(o => {
+            for (const value of Object.values(o.material || {}))
+              if (value?.isTexture && !known.has(value)) {
+                known.add(value);
+                textures.push(value);
+              }
+          });
+          return renderer.compileAsync(scene, camera);
+        }),
+      ),
+    );
+    for (const texture of textures) {
+      await idle();
+      if (!shooting) renderer.initTexture(texture);
+    }
+    await idle();
+    backstage(setUp, () => renderer.render(scene, camera));
+  }
+  probe.dispose();
 }
 /** Compile les matières sans bloquer l'affichage */
 async function compileScene() {

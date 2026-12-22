@@ -32,6 +32,7 @@ function exposeForTests() {
     anim,
     lettering,
     perf,
+    adaptQuality,
     renderer,
     composer,
     scene,

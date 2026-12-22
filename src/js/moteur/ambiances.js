@@ -83,7 +83,7 @@ let renderer,
   stage,
   floor,
   film,
-  quality = 1;
+  quality = 3;
 const L = {},
   envs = {},
   products = {},
@@ -131,15 +131,24 @@ function loadEnv(id) {
 } // un seul chargement par lieu
 async function fetchEnv(id) {
   const a = AMBIANCES[id];
+  const breathe = () => (window.READY ? idle() : null); // site déjà ouvert : le travail est découpé entre les images
   a.bg = a.bg || gradientSky(a);
   try {
-    const t = await new HDRLoader().loadAsync(HDR(a.hdr)),
-      d = t.image.data,
+    const t = await new HDRLoader().loadAsync(HDR(a.hdr));
+    await breathe();
+    const d = t.image.data,
       cap = THREE.DataUtils.toHalfFloat(40);
     if (d instanceof Uint16Array) for (let i = 0; i < d.length; i++) if (i % 4 !== 3 && d[i] > cap) d[i] = cap;
     /* pics plafonnés : moins de grain en lancer de rayons */ t.mapping = THREE.EquirectangularReflectionMapping;
     const s = await loadSurface(id);
+    for (const texture of [t, s?.map, s?.normalMap, s?.roughnessMap])
+      if (texture && renderer) {
+        await breathe();
+        if (!shooting) renderer.initTexture(texture);
+      }
+    await breathe();
     a.bg = bokehSky(t);
+    await breathe();
     a.surf = s;
     a.tex = t;
   } catch (e) {

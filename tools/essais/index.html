@@ -9,7 +9,7 @@ Contrôle :<button type="button" value="audit">Boutons visibles</button><button 
 const frame = document.getElementById('site');
 const [w, h] = (new URLSearchParams(location.search).get('t') || '1440x860').split('x').map(Number);
 const scale = Math.min(1, innerWidth / w, innerHeight / h);
-Object.assign(frame, { width: w, height: h, src: '/index.html' }).style.transform = `scale(${scale})`;
+Object.assign(frame, { width: w, height: h, src: new URLSearchParams(location.search).get('page') || '/index.html' }).style.transform = `scale(${scale})`;
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ready = (async () => {
   for (let i = 0; i < 500 && frame.contentDocument?.documentElement.dataset.studio !== 'complet'; i++) await wait(60);

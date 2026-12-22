@@ -82,18 +82,22 @@ function applyConfig(P, cfg) {
   }
   M.accent.emissive.set(c.accent);
   if (P.light) P.light.color.set(c.accent);
+  const finish = m + !!cfg.xray;
   for (const k of XRAY) {
     const p = M[k];
     p.transparent = !!cfg.xray;
     p.opacity = cfg.xray ? (k === 'primary' || k === 'secondary' ? 0.16 : 0.1) : 1;
     p.depthWrite = !cfg.xray;
-    p.needsUpdate = true;
+    if (P.finish !== finish) p.needsUpdate = true;
   }
+  P.finish = finish;
   if (P.engraving && P.engravedText !== cfg.engraving) {
     P.engravedText = cfg.engraving;
     drawEngraving(P.engraving, cfg.engraving || ' ');
   }
-  if (P.dial)
+  if (P.dial && P.dialColor !== c.id) {
+    P.dialColor = c.id;
     drawDial(P.dial, '#' + new THREE.Color(c.hex).multiplyScalar(c.id === 'titanium' ? 0.22 : 0.8).getHexString());
+  }
   if (P.setAddon) P.setAddon(!!cfg.addon);
 }

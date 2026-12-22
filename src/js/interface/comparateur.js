@@ -17,7 +17,11 @@ function mountCompare() {
   setAmbianceScene(state.ambiance);
   const place = (slot, x) => {
     const P = product($('compare-' + slot).value, slot);
-    applyConfig(P, { ...liveCfg(), addon: false, xray: false });
+    const cfg = { ...liveCfg(), addon: false, xray: false };
+    if (P.key !== configKey(cfg)) {
+      applyConfig(P, cfg);
+      P.key = configKey(cfg);
+    }
     P.explode(0);
     P.group.visible = true;
     P.group.position.set(x, -1.1 - P.floorY, 0);

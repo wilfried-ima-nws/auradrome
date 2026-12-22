@@ -2,7 +2,7 @@
 <html lang="fr" data-facade="argent" data-teinte="obsidian">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6YH1hp9t0xYozYGRUuFTmFb764ocEWQKdbdVzPXly9E=' 'sha256-XIFdPVMP8h5CD/SqFLR55bgXC6ujnI1qfkLKFOKCTdU=' 'sha256-kmjyK/IHYi2/cZKLuhsRJjj55LEJ88N5jTR+bJvndJo=' https://cdn.jsdelivr.net/npm/three@0.181.2/ https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.5/ https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.24/; style-src 'sha256-DTAqp6i3LBi7/kIaXNdIDuJZPL3kVsMZoEkzZo4GSGM='; font-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/ https://cdn.jsdelivr.net/npm/@webxr-input-profiles/ https://dl.polyhaven.org/file/ph-assets/; connect-src blob: https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/ https://cdn.jsdelivr.net/npm/@webxr-input-profiles/ https://dl.polyhaven.org/file/ph-assets/; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types aura">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6YH1hp9t0xYozYGRUuFTmFb764ocEWQKdbdVzPXly9E=' 'sha256-XIFdPVMP8h5CD/SqFLR55bgXC6ujnI1qfkLKFOKCTdU=' 'sha256-Ehz07xFA08G9U0GGQikGF1UsMObuWfg7FtDtSznKwQg=' https://cdn.jsdelivr.net/npm/three@0.181.2/ https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.5/ https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.24/; style-src 'sha256-DTAqp6i3LBi7/kIaXNdIDuJZPL3kVsMZoEkzZo4GSGM='; font-src 'self'; img-src 'self' data: blob: https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/ https://cdn.jsdelivr.net/npm/@webxr-input-profiles/ https://dl.polyhaven.org/file/ph-assets/; connect-src blob: https://cdn.jsdelivr.net/gh/mrdoob/three.js@r180/ https://cdn.jsdelivr.net/npm/@webxr-input-profiles/ https://dl.polyhaven.org/file/ph-assets/; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types aura">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="description" content="AURADROME, projet personnel de studio 3D : casque, enceinte, montre et lunettes à configurer en temps réel. Produits fictifs.">
@@ -2803,19 +2803,23 @@ function applyConfig(P, cfg) {
   }
   M.accent.emissive.set(c.accent);
   if (P.light) P.light.color.set(c.accent);
+  const finish = m + !!cfg.xray;
   for (const k of XRAY) {
     const p = M[k];
     p.transparent = !!cfg.xray;
     p.opacity = cfg.xray ? (k === 'primary' || k === 'secondary' ? 0.16 : 0.1) : 1;
     p.depthWrite = !cfg.xray;
-    p.needsUpdate = true;
+    if (P.finish !== finish) p.needsUpdate = true;
   }
+  P.finish = finish;
   if (P.engraving && P.engravedText !== cfg.engraving) {
     P.engravedText = cfg.engraving;
     drawEngraving(P.engraving, cfg.engraving || ' ');
   }
-  if (P.dial)
+  if (P.dial && P.dialColor !== c.id) {
+    P.dialColor = c.id;
     drawDial(P.dial, '#' + new THREE.Color(c.hex).multiplyScalar(c.id === 'titanium' ? 0.22 : 0.8).getHexString());
+  }
   if (P.setAddon) P.setAddon(!!cfg.addon);
 }
 
@@ -4526,7 +4530,7 @@ let renderer,
   stage,
   floor,
   film,
-  quality = 1;
+  quality = 3;
 const L = {},
   envs = {},
   products = {},
@@ -4574,15 +4578,24 @@ function loadEnv(id) {
 } // un seul chargement par lieu
 async function fetchEnv(id) {
   const a = AMBIANCES[id];
+  const breathe = () => (window.READY ? idle() : null); // site déjà ouvert : le travail est découpé entre les images
   a.bg = a.bg || gradientSky(a);
   try {
-    const t = await new HDRLoader().loadAsync(HDR(a.hdr)),
-      d = t.image.data,
+    const t = await new HDRLoader().loadAsync(HDR(a.hdr));
+    await breathe();
+    const d = t.image.data,
       cap = THREE.DataUtils.toHalfFloat(40);
     if (d instanceof Uint16Array) for (let i = 0; i < d.length; i++) if (i % 4 !== 3 && d[i] > cap) d[i] = cap;
     /* pics plafonnés : moins de grain en lancer de rayons */ t.mapping = THREE.EquirectangularReflectionMapping;
     const s = await loadSurface(id);
+    for (const texture of [t, s?.map, s?.normalMap, s?.roughnessMap])
+      if (texture && renderer) {
+        await breathe();
+        if (!shooting) renderer.initTexture(texture);
+      }
+    await breathe();
     a.bg = bokehSky(t);
+    await breathe();
     a.surf = s;
     a.tex = t;
   } catch (e) {
@@ -4732,7 +4745,7 @@ function initEngine() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false; // recalculées une image sur deux (boucle.js) et à chaque montage
+  renderer.shadowMap.autoUpdate = false; // recalculées quand le sujet bouge (boucle.js) et à chaque montage
   $('canvas-container').append(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', 'Studio 3D interactif');
   controls = new OrbitControls(camera, renderer.domElement);
@@ -4777,9 +4790,11 @@ function initEngine() {
   );
   floor.receiveShadow = true;
   scene.add(stage, floor, L.key, L.rim, L.ptKey, L.ptRim);
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-  composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(scene, camera));
+  composer = new EffectComposer(
+    renderer,
+    new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }),
+  );
+  composer.addPass(smoothScenePass());
   gtao = new GTAOPass(scene, camera, 4, 4);
   gtao.updateGtaoMaterial({
     radius: 0.32,
@@ -4807,13 +4822,36 @@ function initEngine() {
   bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.16, 0.5, 1.6);
   {
     const set = bloom.setSize.bind(bloom);
-    bloom.setSize = (w, h) => set(w / 2.5, h / 2.5);
+    bloom.setSize = (w, h) => set(w / 4, h / 4);
   }
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.addPass((film = new ShaderPass(FilmShader)));
   initLettering();
   applyQuality();
+}
+/** La scène seule est dessinée avec anticrénelage, puis copiée : les effets suivants travaillent sur une image simple, bien moins chère */
+function smoothScenePass() {
+  const pass = new RenderPass(scene, camera),
+    draw = pass.render.bind(pass),
+    target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }),
+    copy = new FullScreenQuad(
+      new THREE.ShaderMaterial({
+        uniforms: { map: { value: target.texture } },
+        vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader: 'varying vec2 u;uniform sampler2D map;void main(){gl_FragColor=texture2D(map,u);}',
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+  pass.setSize = (w, h) => target.setSize(w, h);
+  pass.render = (r, writeBuffer, readBuffer, ...rest) => {
+    draw(r, writeBuffer, target, ...rest);
+    r.setRenderTarget(readBuffer);
+    copy.render(r);
+  };
+  return pass;
 }
 /** Taille de la zone de scène, relevée seulement quand elle change ; masquée, elle garde la dernière valeur */
 let stageBox = { w: 1280, h: 720 };
@@ -4823,19 +4861,33 @@ function measureStage() {
   if (w && h) stageBox = { w, h };
 }
 
-/** Quatre niveaux de qualité, choisis par boucle.js selon la fluidité mesurée */
-const DPR = [0.75, 1, 1, 1.6];
+/** Niveaux de qualité, choisis par boucle.js : millions de points calculés, puis effets. Le coût reste le même quelle que soit la fenêtre */
+const LEVELS = [
+  { points: 0.28 },
+  { points: 0.4, bloom: true },
+  { points: 0.4, bloom: true, ao: true },
+  { points: 0.55, bloom: true, ao: true },
+  { points: 0.72, bloom: true, ao: true },
+  { points: 0.95, bloom: true, ao: true },
+  { points: 1.3, bloom: true, ao: true, hair: true },
+  { points: 2, bloom: true, ao: true, hair: true },
+];
+let applied = '';
 function applyQuality() {
   measureStage();
   const { w, h } = stageSize(),
-    d = Math.min(devicePixelRatio, DPR[quality]);
+    level = LEVELS[quality],
+    d = Math.min(devicePixelRatio, 1.6, Math.sqrt((level.points * 1e6) / (w * h)));
+  const key = [w, h, d, quality].join();
+  if (key === applied) return; // rien n'a changé : on évite de recréer les images de travail
+  applied = key;
   renderer.setPixelRatio(d);
   renderer.setSize(w, h, false);
   composer.setPixelRatio(d);
   composer.setSize(w, h);
-  hairDetail(quality >= 3);
-  gtao.enabled = quality >= 2;
-  bloom.enabled = quality >= 1;
+  hairDetail(!!level.hair);
+  gtao.enabled = !!level.ao;
+  bloom.enabled = !!level.bloom;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -5412,6 +5464,55 @@ async function finishStudio(onContext) {
   }
   await compileScene();
   openStudio();
+  await rehearseAll();
+}
+/** Répétition générale : chaque présentation est affichée une fois hors écran, pour que la carte graphique la connaisse déjà */
+async function rehearseAll() {
+  const show = over => () => mount({ ...liveCfg(), explode: 0, box: false, xray: false, ...over });
+  const scenes = [];
+  for (const productId of Object.keys(BUILDERS))
+    scenes.push(show({ productId, worn: true }), show({ productId, worn: false }));
+  scenes.push(show({ box: true, worn: false }));
+  for (const { id: materialId } of MATERIALS)
+    for (const productId of ['headphone', 'speaker']) scenes.push(show({ productId, materialId, worn: false }));
+  scenes.push(show({ xray: true, worn: false }), mountCompare);
+  const probe = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, samples: 4 });
+  const known = new Set();
+  // la scène visible est remise en place avant l'image suivante : rien ne se voit à l'écran
+  const backstage = (setUp, work) => {
+    if (shooting) return null;
+    setUp();
+    renderer.setRenderTarget(probe);
+    const result = work();
+    renderer.setRenderTarget(null);
+    remount();
+    return result;
+  };
+  for (const setUp of scenes) {
+    await idle();
+    const textures = [];
+    await optional(
+      Promise.resolve(
+        backstage(setUp, () => {
+          scene.traverseVisible(o => {
+            for (const value of Object.values(o.material || {}))
+              if (value?.isTexture && !known.has(value)) {
+                known.add(value);
+                textures.push(value);
+              }
+          });
+          return renderer.compileAsync(scene, camera);
+        }),
+      ),
+    );
+    for (const texture of textures) {
+      await idle();
+      if (!shooting) renderer.initTexture(texture);
+    }
+    await idle();
+    backstage(setUp, () => renderer.render(scene, camera));
+  }
+  probe.dispose();
 }
 /** Compile les matières sans bloquer l'affichage */
 async function compileScene() {
@@ -5675,6 +5776,7 @@ function still(cfg, view, w = 900, h = 675) {
   });
   gtao.enabled = ao;
   bloom.enabled = bl;
+  applied = '';
   applyQuality();
   return url;
 }
@@ -5891,6 +5993,7 @@ async function photograph({
     back();
     L.key.visible = L.rim.visible = true;
     L.ptKey.visible = L.ptRim.visible = false;
+    applied = '';
     applyQuality();
     if (shooting === job) shooting = null;
     fin();
@@ -6603,7 +6706,11 @@ function mountCompare() {
   setAmbianceScene(state.ambiance);
   const place = (slot, x) => {
     const P = product($('compare-' + slot).value, slot);
-    applyConfig(P, { ...liveCfg(), addon: false, xray: false });
+    const cfg = { ...liveCfg(), addon: false, xray: false };
+    if (P.key !== configKey(cfg)) {
+      applyConfig(P, cfg);
+      P.key = configKey(cfg);
+    }
     P.explode(0);
     P.group.visible = true;
     P.group.position.set(x, -1.1 - P.floorY, 0);
@@ -7385,19 +7492,20 @@ function listenActions() {
 
 /* ===== boucle.js ===== */
 /** Boucle d’animation et qualité adaptative */
-const clock = new THREE.Clock();
-let perf = { t: 0, n: 0, hold: 2 };
+let perf = { t: 0, times: [], hold: 2, good: 0, cap: Infinity, patience: 12 };
 let lastFrame = 0,
-  frameCount = 0;
+  T = 0,
+  shadowAngle = null;
 const covered = () =>
   state.journey === 'lookbook' || ['photo-modal', 'photo-lightbox'].some(id => !$(id).classList.contains('hidden'));
 function frame(now = performance.now()) {
   requestAnimationFrame(frame);
   if (now - lastFrame < 10) return; // écrans 120 Hz et plus : inutile de doubler le travail
+  // Temps de l'écran et non de l'horloge : les mouvements avancent d'un pas régulier
+  const raw = (now - lastFrame) / 1000,
+    dt = Math.min(raw, 0.05);
   lastFrame = now;
-  const raw = clock.getDelta(),
-    dt = Math.min(raw, 0.05),
-    T = clock.elapsedTime;
+  T += dt;
   if (shooting || window.BENCH) return;
   if (covered()) return;
   const ease = r => 1 - Math.exp(-dt * r);
@@ -7472,39 +7580,50 @@ function frame(now = performance.now()) {
   controls.update();
   updateHotspots();
   updateLettering(state.journey === 'showroom' && shortName(currentProduct()), dt);
-  if (frameCount++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
+  // Ombres : seulement quand le sujet a vraiment bougé
+  const pose = anim.angle + anim.explode * 9 + anim.lid * 9 + anim.boost;
+  if (mounted?.compare || shadowAngle === null || Math.abs(pose - shadowAngle) > 0.006) {
+    shadowAngle = pose;
+    renderer.shadowMap.needsUpdate = true;
+  }
   composer.render();
-  // Qualité adaptative
-  if (document.visibilityState === 'visible' && raw < 0.5) {
-    perf.t += raw;
-    perf.n++;
-    if (perf.t > 1.6) {
-      const fps = perf.n / perf.t;
-      window.__fps = fps;
-      perf.t = perf.n = 0;
-      if (perf.hold > 0) perf.hold--;
-      else if (perf.from && fps < perf.from * 1.12) {
-        quality = perf.prev;
-        perf.from = 0;
-        perf.lock = true;
-        applyQuality();
-      } else {
-        perf.from = 0;
-        if (perf.lock) return;
-        if (fps < 26 && quality > 0) {
-          perf.from = fps;
-          perf.prev = quality;
-          quality--;
-          perf.cap = quality;
-          perf.hold = 1;
-          applyQuality();
-        } else if (fps > 52 && quality < 3 && (perf.cap === undefined || quality < perf.cap)) {
-          quality++;
-          perf.hold = 1;
-          applyQuality();
-        }
-      }
-    }
+  if (document.visibilityState === 'visible' && raw < 0.5) adaptQuality(raw);
+}
+/** Vise 60 images par seconde : descend vite d'un niveau si l'affichage ralentit, remonte prudemment */
+function adaptQuality(raw) {
+  perf.t += raw;
+  perf.times.push(raw);
+  if (perf.t < 0.8) return;
+  // image typique (70e centile) : un accroc isolé ne fait pas baisser la qualité
+  const fps = 1 / perf.times.sort((a, b) => a - b)[Math.floor(perf.times.length * 0.7)];
+  window.__fps = fps;
+  perf.t = 0;
+  perf.times = [];
+  if (perf.hold > 0) return void perf.hold--;
+  const change = to => {
+    quality = to;
+    perf.hold = 1;
+    perf.good = 0;
+    applyQuality();
+  };
+  if (perf.from && (quality === 0 || quality <= perf.start - 3) && fps < perf.from * 1.12) {
+    // baisser n'apporte rien : la carte graphique n'est pas en cause (économie d'énergie, écran lent, autre programme)
+    const back = perf.start;
+    Object.assign(perf, { from: 0, start: 0, cap: back });
+    change(back);
+    perf.hold = perf.patience;
+    perf.patience *= 4;
+  } else if (fps < 50 && quality > 0) {
+    if (!perf.from) Object.assign(perf, { from: fps, start: quality });
+    if (quality > perf.cap) perf.patience *= 2; // l'essai du niveau supérieur a échoué : on attendra plus longtemps
+    perf.cap = quality - 1;
+    change(quality - 1);
+  } else if (fps >= 55) {
+    perf.from = 0;
+    perf.good++;
+    // un niveau trop lourd est retenté plus tard : le ralentissement était peut-être passager
+    const wait = quality < perf.cap ? 2 : perf.patience;
+    if (perf.good >= wait && quality < LEVELS.length - 1) change(quality + 1);
   }
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -7544,6 +7663,7 @@ function exposeForTests() {
     anim,
     lettering,
     perf,
+    adaptQuality,
     renderer,
     composer,
     scene,

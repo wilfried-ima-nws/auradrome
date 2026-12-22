@@ -1,17 +1,18 @@
 /** Boucle d’animation et qualité adaptative */
-const clock = new THREE.Clock();
-let perf = { t: 0, n: 0, hold: 2 };
+let perf = { t: 0, times: [], hold: 2, good: 0, cap: Infinity, patience: 12 };
 let lastFrame = 0,
-  frameCount = 0;
+  T = 0,
+  shadowAngle = null;
 const covered = () =>
   state.journey === 'lookbook' || ['photo-modal', 'photo-lightbox'].some(id => !$(id).classList.contains('hidden'));
 function frame(now = performance.now()) {
   requestAnimationFrame(frame);
   if (now - lastFrame < 10) return; // écrans 120 Hz et plus : inutile de doubler le travail
+  // Temps de l'écran et non de l'horloge : les mouvements avancent d'un pas régulier
+  const raw = (now - lastFrame) / 1000,
+    dt = Math.min(raw, 0.05);
   lastFrame = now;
-  const raw = clock.getDelta(),
-    dt = Math.min(raw, 0.05),
-    T = clock.elapsedTime;
+  T += dt;
   if (shooting || window.BENCH) return;
   if (covered()) return;
   const ease = r => 1 - Math.exp(-dt * r);
@@ -86,39 +87,50 @@ function frame(now = performance.now()) {
   controls.update();
   updateHotspots();
   updateLettering(state.journey === 'showroom' && shortName(currentProduct()), dt);
-  if (frameCount++ % 2 === 0) renderer.shadowMap.needsUpdate = true;
+  // Ombres : seulement quand le sujet a vraiment bougé
+  const pose = anim.angle + anim.explode * 9 + anim.lid * 9 + anim.boost;
+  if (mounted?.compare || shadowAngle === null || Math.abs(pose - shadowAngle) > 0.006) {
+    shadowAngle = pose;
+    renderer.shadowMap.needsUpdate = true;
+  }
   composer.render();
-  // Qualité adaptative
-  if (document.visibilityState === 'visible' && raw < 0.5) {
-    perf.t += raw;
-    perf.n++;
-    if (perf.t > 1.6) {
-      const fps = perf.n / perf.t;
-      window.__fps = fps;
-      perf.t = perf.n = 0;
-      if (perf.hold > 0) perf.hold--;
-      else if (perf.from && fps < perf.from * 1.12) {
-        quality = perf.prev;
-        perf.from = 0;
-        perf.lock = true;
-        applyQuality();
-      } else {
-        perf.from = 0;
-        if (perf.lock) return;
-        if (fps < 26 && quality > 0) {
-          perf.from = fps;
-          perf.prev = quality;
-          quality--;
-          perf.cap = quality;
-          perf.hold = 1;
-          applyQuality();
-        } else if (fps > 52 && quality < 3 && (perf.cap === undefined || quality < perf.cap)) {
-          quality++;
-          perf.hold = 1;
-          applyQuality();
-        }
-      }
-    }
+  if (document.visibilityState === 'visible' && raw < 0.5) adaptQuality(raw);
+}
+/** Vise 60 images par seconde : descend vite d'un niveau si l'affichage ralentit, remonte prudemment */
+function adaptQuality(raw) {
+  perf.t += raw;
+  perf.times.push(raw);
+  if (perf.t < 0.8) return;
+  // image typique (70e centile) : un accroc isolé ne fait pas baisser la qualité
+  const fps = 1 / perf.times.sort((a, b) => a - b)[Math.floor(perf.times.length * 0.7)];
+  window.__fps = fps;
+  perf.t = 0;
+  perf.times = [];
+  if (perf.hold > 0) return void perf.hold--;
+  const change = to => {
+    quality = to;
+    perf.hold = 1;
+    perf.good = 0;
+    applyQuality();
+  };
+  if (perf.from && (quality === 0 || quality <= perf.start - 3) && fps < perf.from * 1.12) {
+    // baisser n'apporte rien : la carte graphique n'est pas en cause (économie d'énergie, écran lent, autre programme)
+    const back = perf.start;
+    Object.assign(perf, { from: 0, start: 0, cap: back });
+    change(back);
+    perf.hold = perf.patience;
+    perf.patience *= 4;
+  } else if (fps < 50 && quality > 0) {
+    if (!perf.from) Object.assign(perf, { from: fps, start: quality });
+    if (quality > perf.cap) perf.patience *= 2; // l'essai du niveau supérieur a échoué : on attendra plus longtemps
+    perf.cap = quality - 1;
+    change(quality - 1);
+  } else if (fps >= 55) {
+    perf.from = 0;
+    perf.good++;
+    // un niveau trop lourd est retenté plus tard : le ralentissement était peut-être passager
+    const wait = quality < perf.cap ? 2 : perf.patience;
+    if (perf.good >= wait && quality < LEVELS.length - 1) change(quality + 1);
   }
 }
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

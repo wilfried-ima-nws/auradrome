@@ -6,7 +6,7 @@ function initEngine() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  renderer.shadowMap.autoUpdate = false; // recalculées une image sur deux (boucle.js) et à chaque montage
+  renderer.shadowMap.autoUpdate = false; // recalculées quand le sujet bouge (boucle.js) et à chaque montage
   $('canvas-container').append(renderer.domElement);
   renderer.domElement.setAttribute('aria-label', 'Studio 3D interactif');
   controls = new OrbitControls(camera, renderer.domElement);
@@ -51,9 +51,11 @@ function initEngine() {
   );
   floor.receiveShadow = true;
   scene.add(stage, floor, L.key, L.rim, L.ptKey, L.ptRim);
-  const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-  composer = new EffectComposer(renderer, rt);
-  composer.addPass(new RenderPass(scene, camera));
+  composer = new EffectComposer(
+    renderer,
+    new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false }),
+  );
+  composer.addPass(smoothScenePass());
   gtao = new GTAOPass(scene, camera, 4, 4);
   gtao.updateGtaoMaterial({
     radius: 0.32,
@@ -81,13 +83,36 @@ function initEngine() {
   bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.16, 0.5, 1.6);
   {
     const set = bloom.setSize.bind(bloom);
-    bloom.setSize = (w, h) => set(w / 2.5, h / 2.5);
+    bloom.setSize = (w, h) => set(w / 4, h / 4);
   }
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.addPass((film = new ShaderPass(FilmShader)));
   initLettering();
   applyQuality();
+}
+/** La scène seule est dessinée avec anticrénelage, puis copiée : les effets suivants travaillent sur une image simple, bien moins chère */
+function smoothScenePass() {
+  const pass = new RenderPass(scene, camera),
+    draw = pass.render.bind(pass),
+    target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }),
+    copy = new FullScreenQuad(
+      new THREE.ShaderMaterial({
+        uniforms: { map: { value: target.texture } },
+        vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+        fragmentShader: 'varying vec2 u;uniform sampler2D map;void main(){gl_FragColor=texture2D(map,u);}',
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    );
+  pass.setSize = (w, h) => target.setSize(w, h);
+  pass.render = (r, writeBuffer, readBuffer, ...rest) => {
+    draw(r, writeBuffer, target, ...rest);
+    r.setRenderTarget(readBuffer);
+    copy.render(r);
+  };
+  return pass;
 }
 /** Taille de la zone de scène, relevée seulement quand elle change ; masquée, elle garde la dernière valeur */
 let stageBox = { w: 1280, h: 720 };
@@ -97,19 +122,33 @@ function measureStage() {
   if (w && h) stageBox = { w, h };
 }
 
-/** Quatre niveaux de qualité, choisis par boucle.js selon la fluidité mesurée */
-const DPR = [0.75, 1, 1, 1.6];
+/** Niveaux de qualité, choisis par boucle.js : millions de points calculés, puis effets. Le coût reste le même quelle que soit la fenêtre */
+const LEVELS = [
+  { points: 0.28 },
+  { points: 0.4, bloom: true },
+  { points: 0.4, bloom: true, ao: true },
+  { points: 0.55, bloom: true, ao: true },
+  { points: 0.72, bloom: true, ao: true },
+  { points: 0.95, bloom: true, ao: true },
+  { points: 1.3, bloom: true, ao: true, hair: true },
+  { points: 2, bloom: true, ao: true, hair: true },
+];
+let applied = '';
 function applyQuality() {
   measureStage();
   const { w, h } = stageSize(),
-    d = Math.min(devicePixelRatio, DPR[quality]);
+    level = LEVELS[quality],
+    d = Math.min(devicePixelRatio, 1.6, Math.sqrt((level.points * 1e6) / (w * h)));
+  const key = [w, h, d, quality].join();
+  if (key === applied) return; // rien n'a changé : on évite de recréer les images de travail
+  applied = key;
   renderer.setPixelRatio(d);
   renderer.setSize(w, h, false);
   composer.setPixelRatio(d);
   composer.setSize(w, h);
-  hairDetail(quality >= 3);
-  gtao.enabled = quality >= 2;
-  bloom.enabled = quality >= 1;
+  hairDetail(!!level.hair);
+  gtao.enabled = !!level.ao;
+  bloom.enabled = !!level.bloom;
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }

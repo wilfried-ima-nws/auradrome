@@ -45,6 +45,7 @@ function still(cfg, view, w = 900, h = 675) {
   });
   gtao.enabled = ao;
   bloom.enabled = bl;
+  applied = '';
   applyQuality();
   return url;
 }
@@ -261,6 +262,7 @@ async function photograph({
     back();
     L.key.visible = L.rim.visible = true;
     L.ptKey.visible = L.ptRim.visible = false;
+    applied = '';
     applyQuality();
     if (shooting === job) shooting = null;
     fin();
