@@ -1,0 +1,20 @@
+/* Polices hébergées avec le site, dans polices/. Archivo : interface. Space Grotesk et Inter : gravures et cadrans 3D. */
+@font-face {
+  font-family: 'Archivo';
+  font-weight: 100 800;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('polices/archivo.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-weight: 500 600;
+  font-display: swap;
+  src: url('polices/inter.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-weight: 600 700;
+  font-display: swap;
+  src: url('polices/space-grotesk.woff2') format('woff2');
+}

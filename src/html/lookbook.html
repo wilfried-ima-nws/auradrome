@@ -1,0 +1,37 @@
+<section id="panel-lookbook" class="journey-panel lookbook hidden" aria-labelledby="lb-titre">
+  <div class="lookbook-tete">
+    <h1 id="lb-titre">Lookbook</h1>
+    <p>Photographies virtuelles, calculées rayon par rayon à partir des modèles 3D du studio.</p>
+    <div id="lb-filters" class="segments" role="group" aria-label="Filtrer par produit"></div>
+  </div>
+  <div id="lookbook-grid"></div>
+  <div class="seance">
+    <div class="seance-texte">
+      <h2>Votre séance photo</h2>
+      <p>Le studio photographie votre configuration : <span id="shoot-config"></span></p>
+    </div>
+    <div class="seance-actions">
+      <label class="sr-only" for="shoot-scene">Lieu de la photo</label>
+      <select id="shoot-scene">
+        <option value="pure">Loft, lumière douce</option>
+        <option value="cyber">Studio néon</option>
+        <option value="golden">Venise, couchant</option>
+        <option value="obsidian">Ruelle, la nuit</option>
+      </select>
+      <button id="btn-shoot" class="btn btn-fort" data-action="lookbookShoot">Prendre la photo</button>
+    </div>
+    <div id="shoot-box" class="seance-resultat hidden">
+      <canvas id="shoot-canvas" width="1080" height="720"></canvas>
+      <div>
+        <h3 id="shoot-title"></h3>
+        <p id="shoot-status" role="status"></p>
+        <div class="jauge"><div id="shoot-bar"></div></div>
+        <div class="pile">
+          <button class="btn btn-fort" data-action="downloadShoot:shoot-canvas">Télécharger l’image</button>
+          <button class="btn" data-action="addToCart">Commander cette configuration</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="credits">Crédits : « Infinite, 3D Head Scan » par Lee Perry-Smith, CC BY 3.0 (triplegangers.com), habillé et cadré pour ce projet. Main : WebXR Input Profiles, MIT. Décors, bois, marbre, cuir et tissus : Poly Haven, CC0.</p>
+</section>

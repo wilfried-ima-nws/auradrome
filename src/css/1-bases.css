@@ -1,0 +1,176 @@
+/* Couleurs, typographie, éléments de base.
+   L'interface est la façade d'un ampli : aluminium ou anodisé noir, et une seule couleur vive,
+   celle de la teinte choisie pour le produit (data-teinte). */
+/* Déclarée comme couleur, la teinte passe en fondu d'un produit à l'autre */
+@property --accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #17191b;
+}
+:root {
+  --elan: cubic-bezier(0.16, 1, 0.3, 1);
+  --brosse: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='160'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .9' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='600' height='160' filter='url(%23a)' opacity='.11'/%3E%3C/svg%3E");
+  transition: --accent 0.6s;
+  --facade: #d8dbdb;
+  --facade-claire: #e8eaea;
+  --creux: #c6cacb;
+  --trait: #a9afb1;
+  --texte: #16181a;
+  --doux: #4a5155;
+  --sur-accent: #fff;
+  --accent: #17191b;
+  --entete: 60px;
+  --rail: 88px;
+  --colonne: clamp(320px, 31vw, 430px);
+  --marge: clamp(20px, 2.1vw, 32px);
+  color-scheme: light;
+}
+[data-teinte='titanium'] {
+  --accent: #56626d;
+}
+[data-teinte='cobalt'] {
+  --accent: #1c46c7;
+}
+[data-teinte='emerald'] {
+  --accent: #0a6650;
+}
+[data-teinte='gold'] {
+  --accent: #87590f;
+}
+[data-teinte='crimson'] {
+  --accent: #ad1644;
+}
+
+[data-facade='noire'] {
+  --facade: #17191a;
+  --facade-claire: #212425;
+  --creux: #0e0f10;
+  --trait: #3b4042;
+  --texte: #eef0f0;
+  --doux: #a7aeb0;
+  --sur-accent: #111314;
+  --accent: #eceeee;
+  color-scheme: dark;
+}
+[data-facade='noire'][data-teinte='titanium'] {
+  --accent: #b9c6d0;
+}
+[data-facade='noire'][data-teinte='cobalt'] {
+  --accent: #86a8ff;
+}
+[data-facade='noire'][data-teinte='emerald'] {
+  --accent: #5fd3a9;
+}
+[data-facade='noire'][data-teinte='gold'] {
+  --accent: #e8b968;
+}
+[data-facade='noire'][data-teinte='crimson'] {
+  --accent: #ff86a1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: clip;
+}
+body {
+  background: var(--facade);
+  color: var(--texte);
+  font:
+    400 15px/1.5 Archivo,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+h3,
+p,
+dl,
+dd {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+.prix,
+.montant,
+.mot-marque {
+  font-stretch: 125%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+h2 {
+  font-size: 1.6rem;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+svg .plein {
+  fill: currentColor;
+  stroke: none;
+}
+img,
+canvas {
+  display: block;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.hidden {
+  display: none !important;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--trait) transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

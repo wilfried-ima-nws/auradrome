@@ -1,0 +1,23 @@
+<div class="pied" id="bottom-bars">
+  <div id="product-switcher-bar"></div>
+  <button id="tools-toggle" data-action="toggleTools" aria-expanded="false" aria-controls="studio-controls-bar">Réglages</button>
+</div>
+<div id="studio-controls-bar">
+  <div class="rail" role="group" aria-label="Outils du studio">
+    <button class="declencheur" data-action="startStudioPhoto"><span class="declencheur-rond" aria-hidden="true"></span><span>Photo réaliste</span></button>
+    <button id="btn-worn" data-action="toggleWornMode"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4.5" /><path d="M3.5 21c.8-4.4 4-6.5 8.5-6.500s7.7 2.1 8.5 6.5" /></svg><span>En situation</span></button>
+    <button id="btn-skin" data-action="cycleHumanSkinTone"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 3.500v17a8.5 8.5 0 0 0 0-17Z" class="plein" /></svg><span id="skin-label"></span></button>
+    <button id="btn-explode" data-action="toggleExplodedView"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.5 8 3.5-8 3.500L4 6ZM4 12l8 3.5 8-3.500M4 17.500l8 3.5 8-3.5" /></svg><span>Vue éclatée</span></button>
+    <button id="btn-xray" data-action="toggleXray"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M8 12h8M9.5 8.500h5M9.5 15.500h5" /></svg><span>Rayon X</span></button>
+    <button id="btn-led" data-action="cycleLedSignature"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" /><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.5 12H21M5.6 5.600l1.8 1.800M16.6 16.600l1.8 1.800M5.6 18.400l1.8-1.800M16.6 7.400l1.8-1.8" /></svg><span id="led-label"></span></button>
+    <button data-action="captureSnapshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500v11M7.5 10.500l4.5 4.5 4.5-4.500M4 20h16" /></svg><span>Capture</span></button>
+  </div>
+  <div class="bande">
+    <div class="segments" role="group" aria-label="Cadrage">
+      <button data-vue="global" data-action="setCameraView:global">Global</button>
+      <button data-vue="portrait" data-action="setCameraView:portrait">Portrait</button>
+      <button data-vue="profile" data-action="setCameraView:profile">Profil</button>
+    </div>
+    <div class="segments" id="amb-buttons" role="group" aria-label="Lumière"></div>
+  </div>
+</div>

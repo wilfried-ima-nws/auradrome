@@ -1,0 +1,40 @@
+<div id="panel-atelier" class="journey-panel panneau hidden">
+  <div id="step-bars" class="etapes" role="group" aria-label="Étapes de l’atelier"></div>
+  <div class="panneau-corps">
+    <p id="atelier-step-label" class="sr-only" role="status"></p>
+    <div id="atelier-step-1">
+      <h2>La teinte du châssis</h2>
+      <div id="atelier-colors" class="nuancier"></div>
+    </div>
+    <div id="atelier-step-2" class="hidden">
+      <h2>La finition de surface</h2>
+      <div id="atelier-materials" class="choix"></div>
+    </div>
+    <div id="atelier-step-3" class="hidden">
+      <h2><label for="engraving-input">Votre gravure au laser</label></h2>
+      <input id="engraving-input" class="plaque-gravee" type="text" maxlength="16" value="AURA 2026" autocomplete="off" data-field="updateEngravingText">
+      <p class="note">16 caractères au maximum. La plaque se met à jour sur le produit.</p>
+      <div class="rangee">
+        <button class="btn btn-petit" data-action="setEngravingPreset:EDITION 01">EDITION 01</button>
+        <button class="btn btn-petit" data-action="setEngravingPreset:STUDIO VIP">STUDIO VIP</button>
+        <button class="btn btn-petit" data-action="setEngravingPreset:AURADROME">AURADROME</button>
+      </div>
+    </div>
+    <div id="atelier-step-4" class="hidden">
+      <h2>Les options</h2>
+      <div class="choix">
+        <label><span><b id="atelier-addon-name"></b><small id="atelier-addon-desc"></small></span><span id="atelier-addon-price" class="supplement"></span><input id="chk-addon" type="checkbox" data-field="toggleAddon"></label>
+        <label><span><b>Garantie AURA Care+, 3 ans</b><small>Remplacement express en 24 h</small></span><span class="supplement">+39 €</span><input id="chk-care" type="checkbox" data-field="toggleCare"></label>
+      </div>
+      <div class="pile">
+        <button class="btn btn-fort" data-action="addToCart">Ajouter au panier</button>
+        <button class="btn" data-action="saveToWishlist">Sauvegarder dans mes créations</button>
+      </div>
+    </div>
+  </div>
+  <div class="panneau-pied">
+    <span class="js-price prix"></span>
+    <button id="btn-prev" class="btn" data-action="atelierPrevious">Retour</button>
+    <button id="btn-next" class="btn btn-fort" data-action="atelierNext">Suivant</button>
+  </div>
+</div>

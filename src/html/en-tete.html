@@ -1,0 +1,15 @@
+<header class="entete">
+  <p class="mot-marque">AURADROME</p>
+  <button id="menu-toggle" class="menu-bouton" data-action="toggleMenu" aria-expanded="false" aria-controls="journey-nav">
+    <span id="menu-label">Showroom</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7h14M3 13h14" /></svg>
+  </button>
+  <nav id="journey-nav" aria-label="Parcours"></nav>
+  <div class="entete-actions">
+    <button id="btn-facade" class="facade-bouton" data-action="toggleFacade"><span class="facade-pastille" aria-hidden="true"></span></button>
+    <button data-action="openDrawer:wishlist" aria-label="Mes créations sauvegardées">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17S3 12.6 3 7.6A3.6 3.6 0 0 1 10 6a3.6 3.6 0 0 1 7 1.6C17 12.6 10 17 10 17Z" /></svg>
+      <span id="wishlist-badge">0</span>
+    </button>
+    <button class="panier-bouton" data-action="openDrawer:cart">Panier <span id="cart-badge">0</span></button>
+  </div>
+</header>

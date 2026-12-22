@@ -1,0 +1,31 @@
+<div id="panel-checkout" class="journey-panel panneau hidden">
+  <div class="panneau-corps">
+    <p id="checkout-step-badge" class="note" role="status"></p>
+    <div id="ck-step-0">
+      <h2>Votre écrin attend son contenu</h2>
+      <p>Le panier est vide. Ajoutez la configuration présentée pour continuer.</p>
+      <div class="pile"><button class="btn btn-fort" data-action="addAndCheckout">Ajouter ce produit, <span class="js-price"></span></button></div>
+    </div>
+    <form id="ck-step-1" class="hidden">
+      <h2>Livraison</h2>
+      <p>Inutile de donner vos vraies coordonnées : rien n’est envoyé ni enregistré.</p>
+      <label class="champ">Nom complet<input id="ck-nom" required maxlength="80" autocomplete="off"></label>
+      <label class="champ">Adresse de livraison<input id="ck-adresse" required maxlength="200" autocomplete="off"></label>
+      <div class="pile"><button class="btn btn-fort">Continuer</button></div>
+    </form>
+    <div id="ck-step-2" class="hidden">
+      <h2>Total à régler</h2>
+      <p id="ck-amount" class="montant"></p>
+      <div class="pile"><button class="btn btn-fort" data-action="finalizeOrder">Confirmer et sceller l’écrin</button></div>
+      <p class="note">Projet personnel : aucun paiement n’est effectué.</p>
+    </div>
+    <div id="ck-step-3" class="hidden">
+      <h2>Commande confirmée</h2>
+      <p id="ck-order-num" class="montant"></p>
+      <p>Votre création est scellée dans son écrin. Cette commande est fictive : rien ne sera débité ni livré.</p>
+      <div class="pile"><button class="btn" data-action="switchJourney:showroom">Revenir au showroom</button></div>
+    </div>
+    <div id="ck-recap" class="recapitulatif"></div>
+    <p class="mention">Projet personnel : cette commande est une démonstration.</p>
+  </div>
+</div>

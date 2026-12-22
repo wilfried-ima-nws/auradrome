@@ -1,0 +1,466 @@
+/* Boutons, listes, champs */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--texte);
+  font-weight: 600;
+  text-align: center;
+  background: linear-gradient(var(--texte), var(--texte)) 0 100% / 100% 0 no-repeat;
+  transition:
+    background-size 0.35s var(--elan),
+    color 0.2s;
+}
+.btn:hover:not(:disabled) {
+  background-size: 100% 100%;
+  color: var(--facade);
+}
+.btn-fort {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--sur-accent);
+}
+.btn-fort:hover:not(:disabled) {
+  border-color: var(--texte);
+  color: var(--facade);
+}
+.btn-petit {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+  border-color: var(--trait);
+}
+.btn-petit[aria-pressed='true'] {
+  background: var(--creux);
+  border-color: var(--texte);
+}
+.lien {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  padding-block: 8px;
+}
+.lien:hover {
+  text-decoration-thickness: 2px;
+}
+.note {
+  font-size: 14px;
+  color: var(--doux);
+}
+.rangee {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pile {
+  display: grid;
+  gap: 8px;
+}
+.jauge {
+  height: 3px;
+  background: var(--trait);
+  overflow: hidden;
+}
+.jauge > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s;
+}
+
+/* Colonne */
+.colonne {
+  background: var(--facade);
+  overflow: hidden;
+}
+.panneau {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.panneau-corps {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--marge);
+}
+.panneau-corps > div:is([id^='ck-step'], [id^='atelier-step']),
+.panneau-corps > form {
+  display: grid;
+  gap: 18px;
+}
+.panneau-corps p {
+  color: var(--doux);
+}
+.panneau-pied {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px var(--marge);
+  border-top: 1px solid var(--trait);
+}
+.panneau-pied .btn {
+  flex: 0 1 auto;
+  padding-inline: 16px;
+}
+.panneau-pied > .btn:only-child {
+  flex: 1;
+}
+.prix {
+  flex: 1;
+  font-size: 1.45rem;
+  white-space: nowrap;
+}
+.nom-produit {
+  margin: 4px 0 14px;
+  font-size: clamp(2.5rem, 4.3vw, 3.9rem);
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+}
+.nom-produit span {
+  display: block;
+  font-weight: 200;
+}
+.specs {
+  margin: 22px 0;
+  border-bottom: 1px solid var(--trait);
+}
+.specs div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 9px 0;
+  border-top: 1px solid var(--trait);
+}
+.specs dt {
+  color: var(--doux);
+}
+.specs dd {
+  font-weight: 600;
+}
+.vignettes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin-inline: calc(var(--marge) * -1);
+}
+.vignettes button {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--creux);
+}
+.vignettes img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.6s;
+}
+.vignettes button:hover img {
+  scale: 1.05;
+}
+.vignettes + .lien {
+  margin-top: 8px;
+}
+
+/* Atelier */
+.etapes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--trait);
+}
+.etapes button {
+  min-height: 46px;
+  font-size: 14px;
+  color: var(--doux);
+  border-left: 1px solid var(--trait);
+}
+.etapes button:first-child {
+  border-left: 0;
+}
+.etapes button:hover {
+  background: var(--facade-claire);
+}
+.etapes .fait {
+  background: linear-gradient(var(--trait), var(--trait)) top / 100% 3px no-repeat;
+}
+.etapes [aria-current='step'] {
+  color: var(--texte);
+  font-weight: 600;
+  background: linear-gradient(var(--accent), var(--accent)) top / 100% 3px no-repeat;
+}
+.nuancier {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.nuancier button {
+  text-align: left;
+  font-size: 14px;
+}
+.nuancier i {
+  display: block;
+  height: clamp(56px, 9vh, 92px);
+  margin-bottom: 6px;
+  background: linear-gradient(
+    115deg,
+    var(--c) 20%,
+    color-mix(in srgb, var(--m) 55%, #fff) 46%,
+    var(--m) 56%,
+    var(--c) 90%
+  );
+  outline: 1px solid var(--trait);
+  outline-offset: -1px;
+  transition: outline-width 0.15s;
+}
+.nuancier [aria-pressed='true'] {
+  font-weight: 600;
+}
+.nuancier [aria-pressed='true'] i {
+  outline: 3px solid var(--texte);
+  outline-offset: 2px;
+}
+.choix {
+  border-bottom: 1px solid var(--trait);
+}
+.choix > * {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--trait);
+  text-align: left;
+  cursor: pointer;
+  transition: padding 0.2s;
+}
+.choix > * > span:first-child {
+  flex: 1;
+}
+.choix b,
+.choix small {
+  display: block;
+}
+.choix b {
+  font-weight: 600;
+}
+.choix small {
+  font-size: 14px;
+  color: var(--doux);
+}
+.choix [aria-pressed='true'] {
+  padding-left: 14px;
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 3px 100%;
+  background-repeat: no-repeat;
+}
+.supplement {
+  font-weight: 600;
+  white-space: nowrap;
+}
+input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--accent);
+}
+.plaque-gravee {
+  width: 100%;
+  height: 92px;
+  padding: 0 16px;
+  text-align: center;
+  text-transform: uppercase;
+  font:
+    600 clamp(1.3rem, 2.3vw, 1.8rem) 'Space Grotesk',
+    sans-serif;
+  letter-spacing: 0.06em;
+  color: #33383b;
+  text-shadow: 0 1px rgb(255 255 255 / 0.65);
+  background: linear-gradient(100deg, #9da3a6, #d9dddd 30%, #aeb4b6 55%, #e3e6e6 78%, #a4aaac);
+  border: 1px solid #80878a;
+  border-radius: 6px;
+}
+
+/* Champs */
+.champ {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--doux);
+}
+.champ input,
+.promo input,
+select {
+  height: 48px;
+  padding: 0 14px;
+  font-size: 16px;
+  color: var(--texte);
+  background: var(--facade-claire);
+  border: 1px solid var(--trait);
+  border-radius: 0;
+}
+select {
+  cursor: pointer;
+  appearance: none;
+  padding-right: 40px;
+  background-image: linear-gradient(45deg, transparent 50%, var(--doux) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--doux) 50%);
+  background-position:
+    right 21px center,
+    right 15px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+.montant {
+  font-size: clamp(2.2rem, 3.6vw, 3.2rem);
+  color: var(--texte) !important;
+}
+
+/* Banc audio */
+.panneau-corps > h2 + p {
+  margin-top: 10px;
+}
+.cadrans {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 24px calc(var(--marge) * -1) 14px;
+  background: #000;
+}
+.cadran {
+  background: radial-gradient(
+    90% 110% at 50% 100%,
+    color-mix(in srgb, var(--accent) 30%, #fff3d6),
+    #f0e2bf 55%,
+    #cdb98d
+  );
+  color: #1a1712;
+  box-shadow: inset 0 6px 14px rgb(0 0 0 / 0.35);
+}
+.cadran svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  stroke-width: 1.6;
+  stroke-linecap: butt;
+}
+.cadran text {
+  fill: currentColor;
+  stroke: none;
+  font-size: 11px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+.cadran .cote {
+  font-size: 17px;
+  font-stretch: 125%;
+  font-weight: 700;
+}
+.cadran .rouge {
+  stroke: #c2261a;
+  stroke-width: 3;
+}
+.aiguille {
+  stroke-width: 1.8;
+  transform-origin: 100px 128px;
+  will-change: transform;
+}
+.spectre {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 3px;
+  height: 54px;
+  padding: 8px var(--marge);
+  background: #0e0f10;
+}
+.spectre div {
+  flex: 1;
+  background: #f0e2bf;
+  transform: scaleY(0.04);
+  transform-origin: bottom;
+}
+.spectre div:nth-child(n + 22) {
+  background: #ff6d4d;
+}
+.panneau-corps .segments {
+  border-bottom: 1px solid var(--trait);
+}
+.panneau-corps .segments button {
+  flex: 1;
+}
+/* Molette : un vrai curseur, invisible, posé sur le bouton rotatif */
+.molette-ligne {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 24px;
+}
+.molette-ligne p > * {
+  display: block;
+}
+.molette-ligne b {
+  color: var(--texte);
+  font-weight: 600;
+}
+.molette {
+  --tour: 0;
+  position: relative;
+  flex: none;
+  width: 116px;
+  height: 116px;
+}
+.molette::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -135.5deg, var(--texte) 0 1deg, transparent 1deg 27deg);
+  mask: conic-gradient(from -137deg, #000 274deg, transparent 0);
+}
+.molette i {
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  border: 3px solid var(--facade);
+  background: repeating-radial-gradient(circle, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px),
+    conic-gradient(#eef0f0, #9ba1a3, #f4f6f6, #a7adaf, #eef0f0, #969c9e, #eef0f0);
+  box-shadow: 0 5px 12px rgb(0 0 0 / 0.35);
+}
+.molette::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 5px;
+  height: 22px;
+  margin-left: -2.5px;
+  background: #17191b;
+  transform-origin: 50% 40px;
+  transform: rotate(calc(var(--tour) * 135deg));
+  pointer-events: none;
+}
+.molette input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.molette:has(:focus-visible) i {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Rappel : projet personnel, rien n'est à vendre */
+.mention {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--trait);
+  font-size: 14px;
+  color: var(--doux);
+}
+.tiroir-pied .mention {
+  margin-top: 12px;
+  text-align: center;
+}

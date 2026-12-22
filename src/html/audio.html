@@ -1,0 +1,17 @@
+<div id="panel-audiolab" class="journey-panel panneau hidden">
+  <div class="panneau-corps">
+    <h2>Banc d’essai acoustique</h2>
+    <p>La lumière et la structure du produit réagissent au son joué dans votre navigateur.</p>
+    <div class="cadrans" aria-hidden="true">
+      <div class="cadran" id="vu-gauche"></div>
+      <div class="cadran" id="vu-droite"></div>
+      <div id="audio-bars" class="spectre"></div>
+    </div>
+    <div id="audio-presets" class="segments" role="group" aria-label="Son de test"></div>
+    <div class="molette-ligne">
+      <div class="molette"><i aria-hidden="true"></i><input id="pan" type="range" min="-1" max="1" step="0.05" value="0" aria-label="Balance" data-field="updateAudioPan"></div>
+      <p><b>Balance</b><span id="pan-label">Centre</span></p>
+    </div>
+  </div>
+  <div class="panneau-pied"><button id="audio-btn" class="btn btn-fort" data-action="toggleAudioEngine">Lancer le test acoustique</button></div>
+</div>

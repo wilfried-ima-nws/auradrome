@@ -1,0 +1,212 @@
+/* Chargement, photo plein écran, tiroir, messages */
+#loader,
+#gpu-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 22px;
+  padding: 24px;
+  text-align: center;
+  background: var(--facade);
+  transition: opacity 0.7s;
+}
+#gpu-panel {
+  z-index: 70;
+}
+#gpu-panel p {
+  max-width: 42ch;
+}
+/* Le nom s'élargit et s'épaissit avec le chargement, puis la façade se lève */
+#loader {
+  --charge: 0;
+  z-index: 80;
+  background: var(--brosse), var(--facade);
+  transition: transform 0.9s cubic-bezier(0.76, 0, 0.24, 1);
+}
+#loader.leve {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+#loader .mot-marque {
+  font-size: clamp(2.2rem, 11vw, 15rem);
+  font-stretch: calc(62% + var(--charge) * 63%);
+  font-weight: calc(100 + var(--charge) * 700);
+  letter-spacing: -0.05em;
+  line-height: 0.8;
+  transition:
+    font-stretch 0.7s var(--elan),
+    font-weight 0.7s var(--elan);
+}
+#loader-text {
+  color: var(--doux);
+  max-width: 48ch;
+}
+.transparent {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: #0b0c0d;
+}
+.voile > canvas,
+.voile > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.voile-pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 14px var(--marge);
+  background: var(--facade);
+}
+.voile-pied h2,
+.voile-etat {
+  flex: 1 1 200px;
+}
+.voile-etat {
+  display: grid;
+  gap: 8px;
+  margin-right: 16px;
+}
+
+#drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(8 9 10 / 0.6);
+  transition: opacity 0.3s;
+}
+#side-drawer {
+  position: fixed;
+  z-index: 50;
+  inset: 0 0 0 auto;
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--facade);
+  transition:
+    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0.35s;
+}
+.drawer-closed {
+  transform: translateX(105%);
+  visibility: hidden;
+}
+.tiroir-tete {
+  display: flex;
+  height: var(--entete);
+  border-bottom: 1px solid var(--trait);
+}
+.tiroir-tete button {
+  padding-inline: 20px;
+  color: var(--doux);
+  font-weight: 500;
+}
+.tiroir-tete [aria-pressed='true'] {
+  color: var(--texte);
+  font-weight: 600;
+  background: linear-gradient(var(--accent), var(--accent)) bottom / 100% 3px no-repeat;
+}
+.tiroir-tete .fermer {
+  width: 60px;
+  height: 100%;
+  margin-left: auto;
+  padding: 0;
+}
+.tiroir-vue {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.tiroir-liste {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px var(--marge);
+}
+.ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--trait);
+}
+.ligne h3 {
+  font-size: 1.15rem;
+}
+.ligne p {
+  margin-top: 5px;
+  font-size: 14px;
+  color: var(--doux);
+}
+.ligne b {
+  white-space: nowrap;
+}
+.ligne-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.vide {
+  padding: 48px 0;
+  color: var(--doux);
+  font-size: 1.05rem;
+}
+.tiroir-pied {
+  display: grid;
+  gap: 12px;
+  padding: 18px var(--marge) 22px;
+  border-top: 1px solid var(--trait);
+}
+.promo {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.promo input {
+  border-right: 0;
+  text-transform: uppercase;
+}
+.promo input::placeholder {
+  text-transform: none;
+  color: var(--doux);
+}
+.promo .btn {
+  min-height: 48px;
+}
+.totaux div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+}
+.totaux .total {
+  font-stretch: 125%;
+  font-weight: 600;
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+#toast {
+  position: fixed;
+  z-index: 55;
+  top: calc(var(--entete) + 16px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 12px 20px;
+  background: var(--texte);
+  color: var(--facade);
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}

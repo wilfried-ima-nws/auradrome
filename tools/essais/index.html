@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr"><meta charset="utf-8"><title>Contrôles AURADROME</title>
+<style>body{margin:0;background:#777;font:15px sans-serif;overflow:clip}html{overflow:clip}iframe{border:0;transform-origin:0 0;display:block}form{position:fixed;bottom:0;left:0;right:0;padding:10px;background:#fff;display:flex;gap:8px;flex-wrap:wrap}pre{position:fixed;bottom:50px;right:0;margin:0;padding:10px;max-height:45vh;overflow:auto;background:#fff;font:13px monospace}</style>
+<iframe id="site"></iframe><pre id="sortie" hidden></pre>
+<form>Taille :<button name="t" value="1440x860">1440</button><button name="t" value="943x740">943</button><button name="t" value="375x780">375</button>
+Contrôle :<button type="button" value="audit">Boutons visibles</button><button type="button" value="clics">Clics</button><button type="button" value="selftest">Parcours</button><button type="button" value="securite">Sécurité</button></form>
+<script>
+// Le site interdit l'ajout de scripts : les contrôles s'exécutent donc ici et agissent sur la page à travers le cadre.
+const frame = document.getElementById('site');
+const [w, h] = (new URLSearchParams(location.search).get('t') || '1440x860').split('x').map(Number);
+const scale = Math.min(1, innerWidth / w, innerHeight / h);
+Object.assign(frame, { width: w, height: h, src: '/index.html' }).style.transform = `scale(${scale})`;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const ready = (async () => {
+  for (let i = 0; i < 500 && frame.contentDocument?.documentElement.dataset.studio !== 'complet'; i++) await wait(60);
+  // horloge non freinée quand la fenêtre est en arrière-plan
+  if (new URLSearchParams(location.search).has('rapide')) frame.contentWindow.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 16);
+  for (const f of ['audit', 'clics', 'test', 'securite']) inside(await (await fetch(f + '.js')).text());
+})();
+// "with" : les noms globaux (state, AURA, document) sont ceux du site
+const inside = code => new Function('site', `with (site) { return (${code.trimStart().startsWith('async') ? code : 'function(){' + code + '\n}'})() }`)(frame.contentWindow);
+window.load = async f => { await ready; inside(await (await fetch(f)).text()); };
+window.run = async (code, ms = 0) => { await ready; const r = await inside(`async () => {${code}}`); await wait(ms); scrollTo(0, 0); return r; };
+document.forms[0].addEventListener('click', async e => {
+  if (e.target.type !== 'button') return;
+  sortie.hidden = false; sortie.textContent = 'En cours…';
+  const r = await run(`return await ${e.target.value}()`);
+  sortie.textContent = typeof r === 'string' ? r : JSON.stringify(r, null, 1);
+});
+</script></html>

@@ -1,0 +1,49 @@
+<!-- Photo réaliste -->
+<div id="photo-modal" class="voile hidden" role="dialog" aria-label="Photo réaliste">
+  <canvas id="photo-canvas"></canvas>
+  <div class="voile-pied">
+    <div class="voile-etat">
+      <p id="photo-status" role="status"></p>
+      <div class="jauge"><div id="photo-bar"></div></div>
+    </div>
+    <button class="btn" data-action="closeStudioPhoto">Fermer</button>
+    <button class="btn btn-fort" data-action="downloadShoot:photo-canvas">Télécharger</button>
+  </div>
+</div>
+
+<!-- Photographie agrandie -->
+<div id="photo-lightbox" class="voile hidden" role="dialog" aria-label="Photographie agrandie" data-action="closeLightbox">
+  <img id="lightbox-img" alt="">
+  <div class="voile-pied">
+    <h2 id="lightbox-title"></h2>
+    <button class="btn" data-action="closeLightbox">Fermer</button>
+    <button id="lightbox-try" class="btn btn-fort">Charger en 3D</button>
+  </div>
+</div>
+
+<!-- Panier et créations -->
+<div id="drawer-backdrop" class="hidden transparent" data-action="closeDrawer"></div>
+<aside id="side-drawer" class="drawer-closed" aria-label="Panier et créations">
+  <div class="tiroir-tete">
+    <button id="dtab-cart" data-action="switchDrawerTab:cart">Panier <span id="dtab-cart-count">0</span></button>
+    <button id="dtab-wishlist" data-action="switchDrawerTab:wishlist">Créations <span id="dtab-wish-count">0</span></button>
+    <button class="fermer" data-action="closeDrawer" aria-label="Fermer"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg></button>
+  </div>
+  <div id="drawer-view-cart" class="tiroir-vue">
+    <div id="cart-items" class="tiroir-liste"></div>
+    <div id="cart-footer" class="tiroir-pied hidden">
+      <div class="promo"><input id="promo-input" type="text" maxlength="20" aria-label="Code promo" placeholder="Code promo : AURA3D" autocomplete="off"><button class="btn" data-action="applyPromoCode">Appliquer</button></div>
+      <p id="promo-feedback" class="note" role="status"></p>
+      <dl class="totaux">
+        <div><dt>Sous-total</dt><dd id="cart-subtotal"></dd></div>
+        <div id="discount-row" class="hidden"><dt>Code AURA3D, -15 %</dt><dd id="cart-discount"></dd></div>
+        <div class="total"><dt>Total TTC</dt><dd id="cart-total"></dd></div>
+      </dl>
+      <button class="btn btn-fort" data-action="proceedToCheckout">Commander</button>
+      <p class="mention">Projet personnel : aucune vraie vente.</p>
+    </div>
+  </div>
+  <div id="drawer-view-wishlist" class="tiroir-vue tiroir-liste hidden"></div>
+</aside>
+
+<div id="toast" class="transparent" role="status"></div>

@@ -1,0 +1,6 @@
+// Planches d'aperçu temps réel : show(colonnes, [{p,c,m,w,amb,pos,t}])
+window.one=s=>AURA.still({productId:s.p,colorId:s.c||'obsidian',materialId:s.m||'brushed',engraving:'AURA 2026',addon:false,worn:!!s.w,skin:s.skin||0,ambiance:s.amb,explode:0,rotY:0,time:new Date(2026,0,1,10,8,34)},{pos:AURA.V(...s.pos),target:AURA.V(...s.t)},s.W||1120,s.H||660);
+window.grid=n=>{let d=document.getElementById('sheet');if(d)d.remove();d=document.createElement('div');d.id='sheet';d.style='position:fixed;inset:0;z-index:9999;display:grid;grid-template-columns:repeat('+n+',minmax(0,1fr));gap:3px;background:#000;align-content:center';document.body.append(d);return d};
+window.show=async(n,L)=>{const d=grid(n);for(const s of L){await AURA.loadEnv(s.amb);const i=new Image();i.src=one(s);i.style='width:100%;display:block;max-height:100vh;object-fit:cover';d.append(i)}};
+window.ready=async()=>{const t=performance.now();while(!window.READY&&performance.now()-t<30000)await new Promise(r=>setTimeout(r,200));return performance.now()-t|0};
+window.until=async(f,ms=15000)=>{const t=performance.now();while(!f()&&performance.now()-t<ms)await new Promise(r=>setTimeout(r,200));return [window.bakeCur,window.bakeP,window.bakeLog]};
