@@ -2,6 +2,8 @@
 
 Projet personnel : les produits, les prix et les commandes sont fictifs.
 
+Voir le site : https://wilfried-ima-nws.github.io/auradrome/
+
 Pour voir le site, double-cliquer sur `index.html` (connexion Internet nécessaire).
 
 `index.html` est fabriqué à partir du dossier `src` : ne pas le modifier directement, sinon la protection du site le bloque.
@@ -25,6 +27,7 @@ Après un changement dans `src`, double-cliquer sur `construire.cmd`, puis recha
 ## Mettre en ligne
 
 `construire.cmd` prépare le dossier `en-ligne/`. Le déposer en entier sur Netlify (https://app.netlify.com/drop) ou Cloudflare Pages. Ne rien publier d'autre.
+GitHub Pages publie la branche `main` à chaque envoi, mais n'utilise pas `_headers`.
 `_headers` contient les protections envoyées par l'hébergeur. Netlify et Cloudflare Pages le lisent directement ; ailleurs, recopier ces réglages dans la configuration du serveur.
 
 ## Sécurité
